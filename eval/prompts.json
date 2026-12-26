@@ -1,31 +1,31 @@
 [
   {
     "id": "basketball-draft",
-    "prompt": "Сделай один HTML-файл для оригинальной браузерной мини-игры по баскетбольному драфту. Есть два капитана и шесть вымышленных игроков из трёх эпох. У каждого игрока ID, эпоха и условный рейтинг. После клика выбранный игрок уходит из пула и попадает в команду текущего капитана. Порядок ходов A–B–B–A–A–B. После шести ходов показывай условный суммарный рейтинг каждой команды. Добавь кнопку сброса. Всё должно работать локально в браузере. Выведи только полный HTML с минимальными стилями, уложись в 120 строк.",
+    "prompt": "Build an original browser basketball draft mini-game in one HTML file. There are two captains and six fictional players from three eras. Each player has an ID, an era, and a synthetic rating. Clicking a player removes them from the pool and adds them to the current captain's team. The turn order is A–B–B–A–A–B. After six turns, show the total rating for each team. Add a reset button. Everything must work locally in the browser. Output only the complete HTML with minimal styling, within 120 lines.",
     "criteria": [
-      "Один HTML-файл открывается без сервера и внешних зависимостей.",
-      "Порядок ходов A–B–B–A–A–B, в каждой команде по три игрока.",
-      "Каждый ID можно выбрать только один раз. Сброс возвращает исходный пул.",
-      "Показаны эпохи и условный итоговый рейтинг обеих команд."
+      "One HTML file opens without a server or external dependencies.",
+      "The turn order is A–B–B–A–A–B, and each team ends with three players.",
+      "Each ID can be selected only once. Reset restores the original pool.",
+      "The eras and the final synthetic ratings for both teams are visible."
     ]
   },
   {
     "id": "draft-debug",
-    "prompt": "В JS есть pool = [{ id: 'p1', name: 'A' }, { id: 'p2', name: 'B' }] и drafted = []. Обработчик делает drafted.push(pool.splice(pool.findIndex(p => p.id === id), 1)[0]). После повторного клика иногда исчезает чужой игрок. Объясни причину, исправь обработчик, сделай return true при успешном пике и false при ошибке. Покажи проверку повтора, неизвестного ID и пустого пула.",
+    "prompt": "In JavaScript, pool = [{ id: 'p1', name: 'A' }, { id: 'p2', name: 'B' }] and drafted = []. The handler calls drafted.push(pool.splice(pool.findIndex(p => p.id === id), 1)[0]). Clicking a player again can remove a different player. Explain why and fix the handler to return true for a successful pick and false otherwise. Show checks for a repeat pick, an unknown ID, and an empty pool.",
     "criteria": [
-      "Объясняет, что findIndex возвращает -1 и splice(-1, 1) удаляет последний элемент непустого массива.",
-      "При повторном или неизвестном ID состояние не меняется.",
-      "Пустой пул обрабатывается без добавления undefined."
+      "Explains that findIndex returns -1 and splice(-1, 1) removes the last item of a nonempty array.",
+      "A repeat pick or unknown ID leaves the state unchanged.",
+      "An empty pool is handled without adding undefined."
     ]
   },
   {
     "id": "score-widget",
-    "prompt": "Сделай один HTML-файл без библиотек для виджета счёта двух команд. Добавь кнопки +1 и −1 для каждой команды, сброс и сохранение счёта в localStorage. Счёт не может стать отрицательным. Некорректные данные в localStorage или недоступное хранилище не должны мешать пользоваться виджетом. Выведи только полный HTML с минимальными стилями, уложись в 100 строк.",
+    "prompt": "Build a two-team scoreboard widget in one HTML file with no libraries. Add +1 and −1 buttons for each team, a reset button, and score persistence in localStorage. Scores must stay nonnegative. Invalid data or unavailable localStorage must leave the widget usable. Output only the complete HTML with minimal styling, within 100 lines.",
     "criteria": [
-      "Обе команды имеют независимый неотрицательный целочисленный счёт.",
-      "Состояние восстанавливается после обновления страницы при доступном хранилище.",
-      "Сброс обновляет сохранённое состояние, повреждённое сохранение не ломает виджет.",
-      "Кнопки имеют понятные подписи для клавиатуры и скринридера."
+      "The two teams have independent nonnegative integer scores.",
+      "Scores are restored after a refresh when storage is available.",
+      "Reset updates the saved state, and corrupt saved data leaves the widget usable.",
+      "The controls work with a keyboard and have clear screen-reader labels."
     ]
   }
 ]

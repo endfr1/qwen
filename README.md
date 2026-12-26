@@ -1,43 +1,43 @@
 # Qwen Draft
 
-Локальный помощник на базе Qwen3.5 для программирования, браузерных мини-игр и виджетов. В примерах есть баскетбольный драфт по эпохам, отладка повторного пика и виджет счёта.
+A local Qwen3.5 assistant for programming, browser mini-games, and widgets. The evaluation covers a basketball draft across eras, duplicate-pick debugging, and a scoreboard widget.
 
-## Выбор модели
+## Model options
 
-Профили рассчитаны на локальный запуск в Windows с видеокартой класса 8 ГБ VRAM.
+The profiles target Windows computers with around 8 GB of GPU memory.
 
-| Профиль | Базовая модель | Размер по каталогу Ollama | Стартовый контекст |
+| Profile | Base model | Ollama download size | Default context |
 | --- | --- | --- | --- |
-| `qwen-draft:4b` | [Qwen3.5-4B Q4_K_M](https://ollama.com/library/qwen3.5:4b-q4_K_M) | около 3,3 ГБ | 8192 токена |
-| `qwen-draft:9b` | [Qwen3.5-9B Q4_K_M](https://ollama.com/library/qwen3.5:9b-q4_K_M) | около 6,6 ГБ | 4096 токенов |
+| `qwen-draft:4b` | [Qwen3.5-4B Q4_K_M](https://ollama.com/library/qwen3.5:4b-q4_K_M) | About 3.3 GB | 8,192 tokens |
+| `qwen-draft:9b` | [Qwen3.5-9B Q4_K_M](https://ollama.com/library/qwen3.5:9b-q4_K_M) | About 6.6 GB | 4,096 tokens |
 
-У 4B больше запаса видеопамяти для контекста и работающих приложений. На 9B стоит проверить более сложные задачи по коду. Фактическое размещение зависит от длины контекста и свободной VRAM. Выполни `ollama ps` сразу после ответа и посмотри столбец `PROCESSOR`.
+The 4B profile leaves more GPU memory for longer prompts and other applications. Try 9B for more demanding coding tasks. Actual model placement depends on available GPU memory and context length. Run `ollama ps` after a response and check the `PROCESSOR` column.
 
-## Запуск на Windows
+## Run on Windows
 
-Установи и открой [Ollama для Windows](https://ollama.com/download/windows). Выполни эти команды в PowerShell из каталога проекта.
+Install and open [Ollama for Windows](https://ollama.com/download/windows). Run these commands from the project directory in PowerShell.
 
 ```powershell
 .\setup.ps1
 ollama run qwen-draft:4b
 ```
 
-Второй профиль устанавливается отдельно.
+Set up the larger profile separately.
 
 ```powershell
 .\setup.ps1 -Size 9b
 ollama run qwen-draft:9b
 ```
 
-Этот запрос можно отправить после первого запуска.
+Try this prompt after starting the chat.
 
-> Придумай оригинальную баскетбольную мини-игру с драфтом игроков из трёх эпох. Сделай рабочий прототип в одном HTML-файле. Используй вымышленных игроков и синтетические рейтинги. Добавь очередность A–B–B–A–A–B, защиту от повторного выбора и сброс.
+> Build an original basketball draft mini-game with players from three eras. Make it work in one HTML file. Use fictional players and synthetic ratings. Use the turn order A–B–B–A–A–B, prevent repeat picks, and add a reset button.
 
-Системный промпт и параметры можно менять в [Modelfile](Modelfile). После правки заново запусти `setup.ps1` для нужного профиля.
+To customize the system prompt or runtime parameters, edit the [Modelfile](Modelfile) and rerun `setup.ps1` for the profile you want to update.
 
-## Сравнение
+## Evaluate the profiles
 
-Оба профиля получают одинаковые [задания](eval/prompts.json) в отдельных запросах с контекстом 4096 токенов. Ответы, критерии и скорость генерации сохраняются в локальной папке `results/`.
+Both profiles receive the same [tasks](eval/prompts.json) in separate requests with a default evaluation context of 4,096 tokens. Responses, criteria, and token rates are written to the local `results/` directory.
 
 ```powershell
 .\evaluate.ps1 -Model qwen-draft:4b
@@ -46,12 +46,12 @@ ollama ps
 ollama ps
 ```
 
-Для проверки влияния настройки можно тем же способом оценить исходную модель, передав `-Model qwen3.5:4b-q4_K_M`. Открой полученный HTML в браузере и проверь требования из каждого JSON-отчёта. Поле `done_reason: length` указывает, что генерация упёрлась в лимит. В обычном сравнении режим рассуждения выключен. Для отдельной проверки с рассуждением и дополнительным местом для ответа запусти `.\evaluate.ps1 -Think -Context 8192`.
+Pass `-Model qwen3.5:4b-q4_K_M` to compare with the base model. Open the generated HTML in a browser and check it against the criteria in each JSON report. A `done_reason` value of `length` means the response hit the generation limit. To evaluate with reasoning enabled and more space for the response, run `.\evaluate.ps1 -Think -Context 8192`.
 
-## Что публикуется
+## Model customization
 
-Проект содержит воспроизводимую конфигурацию для Ollama, сценарии запуска и оценки. Команда `ollama create` задаёт поведение модели через системный промпт и параметры. Веса остаются исходными и скачиваются Ollama отдельно.
+`ollama create` applies the system prompt and runtime options to the profile. Ollama downloads the original model weights separately.
 
-Если понадобится именно дообучение весов, сохрани свои проверенные пары «запрос → рабочее решение» и оставь отдельный набор для сравнения. Затем можно обучить QLoRA-адаптер для 4B. Для 8 ГБ VRAM это отдельная задача с проверкой пикового расхода памяти, коротким контекстом и малым батчем. Веса адаптера можно опубликовать отдельно вместе с карточкой модели и ссылкой на базу.
+For weight fine-tuning, collect verified prompt-and-solution pairs and reserve a separate evaluation set. A QLoRA adapter for 4B is a possible next step. On an 8 GB GPU, start with a short context and small batch size, then measure peak memory use. Publish the adapter separately with a model card and a link to the base model.
 
-Базовая модель распространяется по Apache 2.0. [Карточка Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) · [Карточка Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B)
+The base models are licensed under Apache 2.0. [Qwen3.5-4B model card](https://huggingface.co/Qwen/Qwen3.5-4B) · [Qwen3.5-9B model card](https://huggingface.co/Qwen/Qwen3.5-9B)

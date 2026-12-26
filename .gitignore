@@ -1,0 +1,9 @@
+.env
+.env.*
+*.gguf
+*.safetensors
+*.pt
+*.pth
+/results/
+/checkpoints/
+/.venv/

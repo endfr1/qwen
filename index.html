@@ -3,8 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Qwen Draft · Evaluation reader</title>
+<meta name="description" content="Compare two answers to the same prompt. Open local Qwen Draft files to review code, check task criteria and compare token rates.">
+<meta name="theme-color" content="#2346c4">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNSIgZmlsbD0iIzIzNDZjNCIvPjxwYXRoIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMy41IiBmaWxsPSJub25lIiBkPSJNNiA4bDggOC04IDhtMTAtMWgxMCIvPjwvc3ZnPg==">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Qwen Draft · Evaluation reader">
+<meta property="og:description" content="Compare two answers to the same prompt. Open local Qwen Draft files to review code, check task criteria and compare token rates.">
+<meta property="og:image" content="https://raw.githubusercontent.com/endfr1/qwen/main/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Qwen Draft · Evaluation reader interface">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/endfr1/qwen/main/preview.png">
+
 <style>
 :root{--ink:#171d31;--blue:#2346c4;--line:#c7cddd;--sub:#4f5c72;--paper:#f5f6f8;--mono:Consolas,"Courier New",monospace}
 *{box-sizing:border-box}
@@ -71,6 +84,16 @@ article{padding:14px}
 .brand{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+body{min-height:100vh;min-height:100svh}
+code,pre,kbd,td,.meta,.metrics,.label,.stats,small{font-variant-numeric:tabular-nums slashed-zero}
+button:not(.suite):not(.player){white-space:nowrap}
+blockquote{hanging-punctuation:first}
+footer{font-size:13px;font-weight:500}
+#drop p{max-width:45ch}
+pre{max-height:60svh}
+@media(prefers-reduced-motion:reduce){#drop:has(.primary:hover) .art svg,.drag .art svg,button:active{transform:none}}
+@media(prefers-reduced-motion:no-preference){article{animation:reveal .18s ease-out}@keyframes reveal{from{opacity:0;transform:translateY(4px)}}}
 </style>
 </head>
 <body>

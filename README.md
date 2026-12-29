@@ -1,6 +1,8 @@
 # Qwen Draft
 
-Run Qwen3.5 locally with Ollama, then compare how the 4B and 9B profiles tackle the same basketball draft, bug fix and scoreboard tasks.
+Run the same coding tasks with two Qwen3.5 profiles in Ollama. Compare the answers side by side, check which requirements each one met and see how fast it ran.
+
+![Preview of Qwen Draft · Evaluation reader](preview.png)
 
 **[Download the evaluation reader](index.html)** with the project and open it in a browser. Choose **Try a sample** to review two fictional answers before installing Ollama.
 

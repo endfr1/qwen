@@ -19,6 +19,7 @@ $base = "qwen3.5:${Size}-q4_K_M"
 $model = "qwen-draft:${Size}"
 $modelfile = Join-Path $PSScriptRoot 'Modelfile'
 
+Write-Host "[1/2] Fetching $base with Ollama" -ForegroundColor Cyan
 & $ollamaPath pull $base
 if ($LASTEXITCODE -ne 0) {
     throw "Failed to pull $base. Check that Ollama is running and has internet access."
@@ -35,6 +36,7 @@ try {
         $modelfile = $temporaryFile
     }
 
+    Write-Host "[2/2] Creating $model from your Modelfile" -ForegroundColor Cyan
     & $ollamaPath create $model -f $modelfile
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to create $model."
@@ -45,4 +47,5 @@ try {
     }
 }
 
-Write-Host "Ready. Run: ollama run $model"
+Write-Host "Start a chat with this command" -ForegroundColor Green
+Write-Host "  ollama run $model"

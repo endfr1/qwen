@@ -15,8 +15,11 @@ $label = $Model -replace '[^a-zA-Z0-9_-]', '-'
 $timestamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $generationLimit = $Context - 1024
 
+$step = 0
+Write-Host "Evaluating $Model | context $Context | reasoning $([bool]$Think)"
 foreach ($case in $cases) {
-    Write-Host "Running $($case.id) with $Model"
+    $step++
+    Write-Host "[$step/$($cases.Count)] $($case.id)" -ForegroundColor Cyan
     $body = @{
         model = $Model
         stream = $false
@@ -48,5 +51,12 @@ foreach ($case in $cases) {
     }
     $output = Join-Path $resultsDir "$timestamp-$label-$($case.id).json"
     $result | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $output -Encoding UTF8
-    Write-Host "Saved $output"
+    if ($response.done_reason -eq 'length') {
+        Write-Host '  The answer reached the generation limit. Check the last lines.' -ForegroundColor Yellow
+    }
+    if ($response.eval_duration -gt 0) {
+        Write-Host "  $($result.generated_tokens) tokens at $($result.tokens_per_second) tokens/s"
+    }
+    Write-Host "  Saved $output"
 }
+Write-Host 'Open index.html and select the JSON files in results to compare answers.' -ForegroundColor Green

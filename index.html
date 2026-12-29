@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Qwen Draft · Evaluation reader</title>
+<style>
+:root{--ink:#171d31;--blue:#2346c4;--line:#c7cddd;--sub:#4f5c72;--paper:#f5f6f8;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{width:min(1200px,92%);margin:auto}
+header,footer,.row,.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header{padding:22px 0;border-bottom:2px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;letter-spacing:-.05em;font-weight:750}
+.brand svg{width:35px}
+.meta,footer,.label{font:600 12px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.meta{color:var(--blue)}
+footer{margin:32px 0;padding:16px 0;border-top:1px solid var(--line);color:var(--sub);text-transform:none;font-weight:400;letter-spacing:0}
+button,select{background:white;border:1px solid var(--line);border-radius:5px;padding:10px 16px;line-height:1.4;font-family:inherit;font-size:15px;font-weight:600;color:inherit;cursor:pointer;max-width:100%;min-height:44px;transition:background .15s,transform .15s}
+button:hover,select:hover{background:#e8edff}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,pre:focus-visible,input:focus-visible{outline:3px solid #da6917;outline-offset:3px}
+.primary{display:inline-flex;align-items:center;gap:9px;background:var(--blue);color:white;border-color:var(--blue)}
+.primary:hover{background:#142e9e}
+#drop{margin-top:clamp(24px,5vw,68px);display:grid;grid-template-columns:1fr 40%;align-items:center;gap:30px}
+#drop h1{margin:12px 0;font-size:clamp(40px,5.5vw,78px);line-height:1;letter-spacing:-.065em;font-weight:650}
+#drop p{color:var(--sub);font-size:clamp(16px,1.45vw,19px);max-width:48ch;margin:20px 0 26px}
+.art{position:relative;display:grid;place-items:center;padding:24px 6%;background-color:var(--blue);background-image:radial-gradient(#ffffff57 1px,transparent 1px);background-size:18px 18px;color:white;border-radius:6px}
+.art svg{width:100%;max-width:370px;transition:transform .25s ease-out}
+.art span{background:var(--blue);padding:4px 14px;text-align:center}
+#drop:has(.primary:hover) .art svg,.drag .art svg{transform:translateY(-5px) rotate(-2deg)}
+body.drag main{outline:3px dashed var(--blue);outline-offset:7px}
+[hidden]{display:none!important}
+#status{margin:14px 0;color:#903513;overflow-wrap:anywhere}
+#status:empty{display:none}
+#desk{margin-top:30px}
+h2{font-size:clamp(28px,4vw,48px);line-height:1.15;letter-spacing:-.05em;margin:0;overflow-wrap:anywhere}
+.controls{margin:20px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.controls .label{color:var(--sub)}
+.controls select{min-width:0;max-width:min(400px,100%)}
+#count{margin-left:auto;color:var(--sub)}
+#reports{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:18px;align-items:start}
+article{border:1px solid var(--line);background:white;border-top:4px solid var(--blue);min-width:0;padding:20px;overflow-wrap:anywhere;animation:enter .22s ease-out}
+article h3{margin:5px 0;font-size:24px;letter-spacing:-.035em}
+small{font:13px/1.5 var(--mono);color:var(--sub)}
+.stats{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:18px;font:14px var(--mono);flex-wrap:wrap}
+.stats strong{font-size:30px;letter-spacing:-.05em}
+.track{height:6px;background:#e8ebf5;margin:10px 0 15px}
+.track div{height:100%;background:var(--blue);transform-origin:left;animation:grow .38s ease-out}
+.warn{color:#97390b;background:#fff0d8;padding:8px 12px}
+h4{margin:22px 0 10px;border-top:1px solid var(--line);padding-top:12px}
+.check{display:flex;gap:10px;margin:8px 0;font-size:15px;cursor:pointer;align-items:flex-start}
+.check:has(:checked){color:#186649}
+input{flex:none;width:18px;height:18px;margin:3px 0;accent-color:var(--blue)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#141b31;color:#e1ecff;font:14px/1.6 var(--mono);padding:14px;max-height:60vh;overflow:auto;tab-size:2}
+details{margin-top:22px;color:var(--sub)}
+summary{cursor:pointer;color:var(--blue);font-weight:600}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes enter{from{opacity:0;transform:translateY(5px)}}
+@media(max-width:760px){
+#drop{grid-template-columns:1fr;gap:24px}
+.art svg{max-width:210px}
+.art{padding:12px}
+header{padding:14px 0}
+#count{margin-left:0}
+.actions{gap:8px}
+article{padding:14px}
+#desk{margin-top:20px}
+.brand{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#2346c4" d="M0 0h28v26H0z"/><path fill="none" stroke="#fff" stroke-width="3" d="M6 7l6 6-6 6m9-1h7"/><path fill="#2346c4" d="M30 19l6 6-6 6z"/></svg>Qwen Draft</div>
+  <span class="meta">Offline reader</span>
+</header>
+<input id="files" type="file" multiple accept=".json,application/json" hidden>
+<section id="drop">
+  <div>
+    <span class="meta">Model evaluation</span>
+    <h1>Compare two runs<br>on the same task.</h1>
+    <p>Choose JSON reports from <code>results/</code>. Read the answers side by side, compare token rates and check each solution against the task.</p>
+    <div class="actions">
+      <button class="primary" id="choose"><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h6l2 2h8v10H2z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Open reports</button>
+      <button id="example">Try a sample</button>
+    </div>
+  </div>
+  <div class="art">
+    <svg viewBox="0 0 360 282" fill="none" aria-hidden="true">
+      <g transform="translate(30 28) rotate(-10 96 115)">
+        <rect x="6" y="7" width="170" height="206" fill="#102567"/>
+        <path d="M0 0h140l30 30v176H0z" fill="#b3cbff" stroke="#102567" stroke-width="2"/>
+        <path d="M15 76h134M15 100h112M15 124h75M15 148h118" stroke="#4263ce" stroke-width="7"/>
+        <path d="M15 40l15-16 15 16m-15-14v32" stroke="#102567" stroke-width="5"/>
+      </g>
+      <g transform="translate(148 40) rotate(8 85 103)">
+        <rect x="6" y="7" width="170" height="206" fill="#102567"/>
+        <path d="M0 0h140l30 30v176H0z" fill="#fffdf6" stroke="#102567" stroke-width="2"/>
+        <path d="M140 0v30h30" fill="#adc8ff" stroke="#102567" stroke-width="2"/>
+        <path d="M17 32h50M17 49h76" stroke="#102567" stroke-width="5"/>
+        <path d="M17 80h121M17 113h82M17 146h103" stroke="#2346c4" stroke-width="14"/>
+        <path d="M17 182h134" stroke="#102567" stroke-width="2"/>
+      </g>
+      <circle cx="107" cy="188" r="38" fill="#d6ff82" stroke="#102567" stroke-width="3"/>
+      <path d="M88 187l13 13 24-26" stroke="#102567" stroke-width="6"/>
+    </svg>
+    <span class="label">Drop .json files here</span>
+  </div>
+</section>
+<p id="status" role="alert"></p>
+<section id="desk" hidden>
+  <div class="row">
+    <h2 id="heading" tabindex="-1">Report review</h2>
+    <div class="actions"><button id="add" class="primary">Add reports</button><button id="clear">Clear all</button></div>
+  </div>
+  <div class="controls"><label class="label" for="task">Task</label><select id="task"></select><span id="count" aria-live="polite"></span></div>
+  <div id="reports"></div>
+  <details><summary>How to read the results</summary>
+    <p>Bars show generation speed relative to the fastest visible run. Speeds depend on hardware and settings. Check each answer yourself before ticking its criteria. A faster answer can still miss a requirement.</p>
+    <p>Use matching context and reasoning settings to compare models. Clearing the view or closing this tab discards your checks. Original files stay untouched.</p>
+  </details>
+</section>
+<footer><span>Files stay in this tab. Generated code appears as text.</span><code>evaluate.ps1 → results/*.json</code></footer>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const make = (tag, value, cls) => {
+  const node = document.createElement(tag);
+  if (value !== undefined) node.textContent = value;
+  if (cls) node.className = cls;
+  return node;
+};
+const runs = [];
+let sample = false;
+const isText = s => typeof s === 'string' && s.trim().length > 0;
+const amount = n => Number.isFinite(n) && n >= 0;
+const valid = r => r && isText(r.model) && isText(r.case) &&
+  Array.isArray(r.criteria) && r.criteria.every(isText) &&
+  (typeof r.answer === 'string' || r.answer === null) && amount(r.context) &&
+  typeof r.think === 'boolean' && (r.generated_tokens == null || amount(r.generated_tokens)) &&
+  (r.tokens_per_second == null || amount(r.tokens_per_second)) &&
+  (r.done_reason == null || typeof r.done_reason === 'string');
+function card(run, max) {
+  const {report:r, name, checked} = run;
+  const article = make('article');
+  article.append(make('small', name), make('h3',r.model),
+    make('small', 'Context ' + r.context + ' · Reasoning ' + (r.think ? 'on' : 'off')));
+  const rate = r.tokens_per_second;
+  const stats = make('div', undefined, 'stats');
+  const speed = make('span');
+  speed.append(make('strong',rate == null ? '—' : rate.toFixed(1)), ' tokens/s');
+  stats.append(speed,make('span',(r.generated_tokens ?? '—') + ' tokens'));
+  const track = make('div',undefined,'track');
+  const bar = make('div');
+  bar.style.width = (max && rate ? rate / max * 100 : 0) + '%';
+  track.append(bar);
+  article.append(stats,track);
+  if (r.done_reason === 'length') article.append(make('p','The answer hit the generation limit. Check for missing lines.','warn'));
+  else if (r.done_reason) article.append(make('small','Finish reason · ' + r.done_reason));
+  const title = make('h4');
+  const update = () => {title.textContent = 'Review criteria · ' + checked.size + ' of ' + r.criteria.length;};
+  update();
+  article.append(title);
+  r.criteria.forEach((item,i) => {
+    const label = make('label', undefined,'check');
+    const input = make('input');
+    input.type = 'checkbox';
+    input.checked = checked.has(i);
+    input.onchange = () => {if(input.checked) checked.add(i); else checked.delete(i); update();};
+    label.append(input, make('span',item));
+    article.append(label);
+  });
+  const answer = make('pre',r.answer || 'No answer recorded.');
+  answer.tabIndex = 0;
+  answer.setAttribute('aria-label','Answer from ' + r.model);
+  article.append(make('h4','Model answer'),answer);
+  return article;
+}
+function render() {
+  const current = runs.filter(x=>x.report.case === el('task').value);
+  const max = current.reduce((v,x)=>Math.max(v,x.report.tokens_per_second || 0),0);
+  el('reports').replaceChildren(...current.map(x=>card(x,max)));
+  el('count').textContent = current.length + ' of ' + runs.length + ' reports';
+}
+function show(task) {
+  el('desk').hidden = !runs.length;
+  el('drop').hidden = !!runs.length;
+  el('heading').textContent = sample ? 'Sample · fictional runs' : 'Report review';
+  el('add').textContent = sample ? 'Open your reports' : 'Add reports';
+  const options = [...new Set(runs.map(x=>x.report.case))];
+  el('task').replaceChildren(...options.map(id=>new Option(id,id)));
+  if (options.includes(task)) el('task').value = task;
+  render();
+  (runs.length ? el('heading') : el('choose')).focus();
+}
+function reset() {
+  sample = false;
+  runs.length = 0;
+  el('status').textContent = '';
+}
+async function load(files) {
+  const errors = [];
+  const added = [];
+  for (const file of files) {
+    try {
+      if (!/\.json$/i.test(file.name) || file.size > 8 * 1024 * 1024) throw Error();
+      const report = JSON.parse(await file.text());
+      if (!valid(report)) throw Error();
+      if (runs.concat(added).some(x=>x.name===file.name && JSON.stringify(x.report)===JSON.stringify(report))) {
+        errors.push(file.name + ' is already open.');
+      } else added.push({name:file.name, report, checked:new Set()});
+    } catch {
+      errors.push('Could not read ' + file.name + '. Choose a JSON report from evaluate.ps1 up to 8 MB.');
+    }
+  }
+  if (added.length) {
+    if (sample) reset();
+    runs.push(...added);
+    show(added[0].report.case);
+  }
+  el('status').textContent = errors.join(' ');
+}
+el('task').onchange = render;
+el('choose').onclick = el('add').onclick = () => el('files').click();
+el('files').onchange = e => {load(Array.from(e.target.files));e.target.value='';};
+el('clear').onclick = () => {reset(); show();};
+el('example').onclick = () => {
+  reset();
+  sample = true;
+  for (let i=0;i<2;i++) runs.push({
+    name:'Example ' + (i+1), checked:new Set(),
+    report:{case:'draft-debug', model:i ? 'Model B' : 'Model A', context:4096, think:false,
+      criteria:['Reject a missing ID before removing a player.', 'Return true only after a successful pick.'],
+      tokens_per_second:i ? 18.9 : 32.2, generated_tokens:i ? 58 : 45, done_reason:'stop',
+      answer:'function pick(id) {\n  const i = pool.findIndex(p => p.id === id);\n' +
+        (i ? '  if (i < 0) return false;\n' : '') +
+        '  drafted.push(pool.splice(i, 1)[0]);\n  return true;\n}'}
+  });
+  show();
+};
+document.addEventListener('dragover', e=>{e.preventDefault();document.body.classList.add('drag');});
+document.addEventListener('dragleave', e=>{if(!e.relatedTarget) document.body.classList.remove('drag');});
+document.addEventListener('drop',e=>{
+  e.preventDefault();
+  document.body.classList.remove('drag');
+  load(Array.from(e.dataTransfer.files));
+});
+</script>
+</body>
+</html>

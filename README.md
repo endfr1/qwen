@@ -1,6 +1,8 @@
 # Qwen Draft
 
-A local Qwen3.5 assistant for programming, browser mini-games, and widgets. The evaluation covers a basketball draft across eras, duplicate-pick debugging, and a scoreboard widget.
+Run Qwen3.5 locally with Ollama, then compare how the 4B and 9B profiles tackle the same basketball draft, bug fix and scoreboard tasks.
+
+**[Download the evaluation reader](index.html)** with the project and open it in a browser. Choose **Try a sample** to review two fictional answers before installing Ollama.
 
 ## Model options
 
@@ -46,7 +48,15 @@ ollama ps
 ollama ps
 ```
 
-Pass `-Model qwen3.5:4b-q4_K_M` to compare with the base model. Open the generated HTML in a browser and check it against the criteria in each JSON report. A `done_reason` value of `length` means the response hit the generation limit. To evaluate with reasoning enabled and more space for the response, run `.\evaluate.ps1 -Think -Context 8192`.
+Pass `-Model qwen3.5:4b-q4_K_M` to compare with the base model. To give the model more room and enable reasoning, run `.\evaluate.ps1 -Think -Context 8192`.
+
+## Compare answers offline
+
+1. Open `index.html` from the project folder. Drop the JSON files from `results/` onto the page, or select **Open reports**. Each file can be up to 8 MB.
+2. Select a task. For a fair speed comparison, use the same hardware, context size and reasoning settings. The bars show tokens per second relative to the fastest visible run.
+3. Read the answers and tick the criteria you can verify. The reader displays generated code as text. It never executes the answers or uploads your files. If a response hit the generation limit, check where it stopped before assessing it.
+
+Checks last until you clear the reader or reload the page. You can reopen the original JSON files at any time.
 
 ## Model customization
 
